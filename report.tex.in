@@ -1,0 +1,188 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.9cm,top=2.1cm,bottom=1.9cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,fancyhdr,caption,microtype,titlesec,xcolor,array}
+\usepackage[T1]{fontenc}\usepackage{lmodern}
+\usepackage[colorlinks=false,hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,labelsep=colon,justification=justified,singlelinecheck=false,skip=4pt}
+\titleformat{\section}{\normalfont\bfseries\normalsize}{\thesection.}{0.5em}{\MakeUppercase}
+\titleformat{\subsection}{\normalfont\bfseries\itshape\normalsize}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt}{4pt}\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small ESA-2026: UE24EC343AB3\quad PES1UG24EC217}\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setlength{\parskip}{3pt}\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\begin{document}
+\begin{center}
+{\linespread{1.2}\selectfont\bfseries\large SYMMETRY CLASS AND GATE-COUNT LAW OF THE NOISY GROVER FLOQUET SPECTRUM\par}\vspace{7pt}
+{\normalsize Sudhanva Girish Thite (PES1UG24EC217)}\\[3pt]
+{\small Department of Electronics and Communication Engineering, PES University, Bengaluru, India $|$ UE24EC343AB3, End-Semester Assessment 2026--27}
+\end{center}
+\vspace{-2pt}
+\noindent{\large\bfseries Abstract}\\[2pt]
+{\small Repeated quantum circuits are Floquet systems, and the base paper \cite{dow} claims that systematic gate error pushes Grover search into an ergodic regime at a noise strength that falls as $1/L$. We test this on the exact quasi-energy spectrum of the noisy Grover iteration $G(\delta)$, for $L=4$--$11$ qubits, after removing the special doublet and resolving translation and reflection symmetries, using the mean level-spacing ratio $\avg{r}$ (Poisson 0.386, COE 0.531, CUE 0.600) and the special-state weight $W$. \textbf{Novel contributions:} (1) an exact identity $G\sim Q^{T}Q$ ($Q$ unitary) proves the bulk is COE at every error strength and gate set, with no chaos assumption; a single-qubit $Y$ error moves it to CUE, measured at 0.59--0.60. (2) A scale-invariance argument ($\varphi\approx\delta E$) shows $\avg{r}$ has \emph{no} crossover in error strength below $\delta E_0\sim1$; the crossover is carried by $W$, not by the level statistics. (3) A gate-count law $\delta_\times\approx c/E_0$, $E_0=\sqrt{M/3}$, shows the $1/L$ scaling holds only for $M\propto L^{2}$ error gates: fitted exponents are $-1.15\pm0.09$ ($M=L^2+L$), $-0.61\pm0.07$ ($M=4L$) and $-0.33\pm0.08$ ($M=2L$), and all curves collapse on $\delta E_0$. (4) Symmetry resolution is essential: unresolved $\avg{r}$ falls to 0.04--0.11 against 0.51 resolved, and we derive and verify $\avg{r}_{\rm unres}\simeq q(L)\avg{r}_{\rm res}$. The result corrects the common reading of ``the crossover shifts as $1/L$'' as a statement about gate count, not qubit number. Sizes are small ($L\le11$), so the exponents are indicative.}\\[3pt]
+{\small\textit{Keywords}---Floquet unitary; level-spacing ratio; COE and CUE; symmetry resolution; Grover search; systematic error; gap closing; gate-count scaling.}
+
+\section{Introduction}
+\textbf{Task.} Compute the mean level-spacing ratio of the Floquet quasi-energy spectrum of noisy Grover search after resolving its symmetries, compare it with the Poisson and circular-ensemble values against error strength, and test whether the crossover error strength shifts as $1/L$ with the qubit number $L$, as the gap-closing transition of the base paper \cite{dow} predicts.
+
+\textbf{Background.} This work follows our earlier study of coherent gate errors in repeated circuits. A single miscalibrated phase in the oracle or diffusion step tilts the rotation axis of Grover search, so the success probability peaks lower and earlier. Viewing the same iteration as a Floquet unitary, one miscalibrated phase leaves all but two quasi-energies exactly degenerate, while errors on individual one- and two-qubit gates spread them into a band. Two questions follow: which symmetries must be removed before a spacing ratio means anything, and does the band reach the two computing levels at a point that really moves as $1/L$? \textbf{What is new:} (a) the symmetry class of $G$ is fixed by an exact algebraic identity, (b) $\avg{r}$ cannot show a crossover in $\delta$ because it is scale-invariant to first order, so the crossover must be read from the eigenvector weight $W$, and (c) $1/L$ is a special case of a gate-count law $\delta_\times\propto M^{-1/2}$.
+
+\textbf{Literature.} Dowarah \emph{et al.}\ \cite{dow} showed that systematic gate noise spreads the degenerate bulk of one Grover iteration \cite{gro} into a band of width $\sim\delta E_0$ that closes on the computing doublet at $\delta\sim1/L$, while the search fails much earlier. Earlier error studies worked in the time domain \cite{lon,she}; the spectral toolkit (Dyson classes \cite{dys}, universality \cite{boh}, the ratio statistic \cite{atas}, Floquet level statistics \cite{ogh,dal,laz}) is mature. Four gaps remain (Table~\ref{tab:gaps}).
+
+\begin{table}[h]
+\centering\small
+\caption{Research gaps in the literature [1]--[11] and where this paper addresses them.}\label{tab:gaps}
+\begin{tabular}{p{5.2cm}p{9.0cm}c}
+\toprule Gap & Treatment in this paper & Section\\\midrule
+G1: spacing statistics quoted without stating which symmetries were removed; sectors superpose \cite{ber} & Momentum/reflection resolution; closed form for what is lost, Eq.~(\ref{eq:unres}) & 2.2, 4.4\\
+G2: COE or CUE class of $G(\delta)$ assumed, not derived & Exact identity $G\sim Q^TQ$; CUE after a $Y$ rotation, tested & 3, 4.1\\
+G3: $1/L$ law tied to $M\sim L^2$ gates, never tested against other gate counts & Three gate-count families, fitted exponents, collapse on $\delta E_0$ & 3, 4.3\\
+G4: unclear whether $\avg r$ or an eigenvector property carries the crossover & Scale invariance of $\avg r$; crossover read from $W(\delta)$ & 3, 4.1--4.2\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Model, symmetry resolution and observables}
+\subsection{The noisy Grover iteration}
+We use the exact iteration with marked state $|0\ldots0\rangle$, $N=2^L$, $H$ the $L$-qubit Hadamard transform, $U_w=I-2|w\rangle\langle w|$, and diagonal error phases $\Phi_o(x)$, $\Phi_s(x)$ built from $M$ systematic gate errors (coefficients uniform in $[-1,1]$ and fixed, so the error is systematic):
+\begin{equation}
+G(\delta)=U_sE_s(\delta)U_wE_o(\delta),\quad E_o=\mathrm{diag}\,e^{-i\delta\Phi_o(x)},\quad E_s=H\,\mathrm{diag}\,e^{-i\delta\Phi_s(x)}H,\quad U_s=HU_wH.\label{eq:G}
+\end{equation}
+Three gate-count families are used (Table~\ref{tab:fam}) with several realisations each. Two variants test the symmetry questions: a ring with \emph{uniform} couplings, which commutes with the translation $T$ and reflection $R$, and the all-to-all model followed by a single-qubit $Y$ over-rotation $\exp(-i\delta\sum_i c_iY_i)$.
+\begin{table}[h]
+\centering\small
+\caption{Error families used in the simulations (marked state $|0\ldots0\rangle$, exact dense diagonalisation, complex128).}\label{tab:fam}
+\begin{tabular}{llcll}
+\toprule Family & Error gates & $M$ & Symmetries of $G(\delta)$ & Used for\\\midrule
+all-to-all & $Z_i,Z_iZ_j;\ X_i,X_iX_j$ & $L^2+L$ & antiunitary only (Eq.~\ref{eq:Q}) & $r(\delta),W(\delta),\delta_\times(L)$; $L=4$--10\\
+ring, random & nearest neighbour, same set & $4L$ & antiunitary only & as above\\
+1-local & $Z_i;\ X_i$ & $2L$ & antiunitary; integrable at first order & Poisson baseline; $L=4$--10\\
+ring, uniform & 4 coefficients, translation invariant & $4L$ & $T$, $R$, antiunitary & symmetry resolution; $L=6$--11\\
+all-to-all $+\,Y$ & as first row plus $Y_i$ rotation & $L^2+3L$ & none & COE$\to$CUE test; $L=6$--9\\\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Resolving the symmetries}
+(1) The two eigenvectors with largest weight $W$ in $\mathrm{span}\{|w\rangle,|s_\perp\rangle\}$ (the special doublet) are removed; the other $N-2$ levels form the bulk. (2) For the uniform ring $G$ is block-diagonalised in momentum $k$ and, for $k=0,L/2$, reflection parity; ratios are computed per sector and pooled with weights equal to the sector size. (3) The ratio $r_n=\min(\Delta_n,\Delta_{n+1})/\max(\Delta_n,\Delta_{n+1})$ is taken on the quasi-energy circle without unfolding \cite{atas}. The crossover is defined operationally as $\delta_\times$, where the mean special-state weight falls to $W=1/2$ (log-linear interpolation; errors from the spread over 8 realisations for $L\le9$ and 3 for $L=10$).
+
+\subsection{Observables and reference values}
+The special-state weight of an eigenvector $v_\alpha$ is $W_\alpha=|\langle w|v_\alpha\rangle|^2+|\langle s_\perp|v_\alpha\rangle|^2$, where $|s_\perp\rangle\propto|s\rangle-\langle w|s\rangle|w\rangle$, and $W$ is the mean over the two special levels. For the ratio $r_n$ the reference values follow from the surmise \cite{atas}
+\begin{equation}
+P_\beta(r)=\frac1{Z_\beta}\frac{(r+r^2)^\beta}{(1+r+r^2)^{1+3\beta/2}},\qquad P_{\rm Poisson}(r)=\frac{2}{(1+r)^2},\qquad r\in[0,1],\label{eq:Pr}
+\end{equation}
+with $Z_1=4/27$, $Z_2=2\pi/(81\sqrt3)$. Integrating gives $\avg r_{\rm Poisson}=\int_0^1 2r(1+r)^{-2}dr=2\ln2-1=0.386$, $\avg r_{\beta=1}=4-2\sqrt3=0.536$ and $\avg r_{\beta=2}=2\sqrt3/\pi-\tfrac12=0.603$; the large-$N$ values used as reference lines are COE $0.531$ and CUE $0.600$ \cite{atas}, and the surmise overestimates them by about $0.005$ and $0.003$.
+
+\section{Exact results before simulation}
+\textbf{(T0) The ideal spectrum.} At $\delta=0$ the product of the two reflections $G_0=U_sU_w$ is a rotation in the plane of $|w\rangle,|s\rangle$ by twice the angle between the two reflection axes, $2\arccos\langle w|s\rangle=2(\tfrac\pi2-\theta)$, where $\sin\theta=\langle w|s\rangle=N^{-1/2}$. Hence
+\begin{equation}
+\mathrm{spec}\,G_0=\{e^{\pm i(\pi-2\theta)}\}\cup\{1\ (N-2\ \text{times})\},\qquad \Delta=\pi-2\theta\approx\pi,\label{eq:G0}
+\end{equation}
+because any state orthogonal to both $|w\rangle$ and $|s\rangle$ is left unchanged by both reflections. The special doublet is the computing manifold, and $\Delta$ is the distance the error band must cross.
+
+\textbf{(T1) Symmetry class.} Since $U_s=HU_wH$ and $H^2=I$, $G=HAHB$ with diagonal unitaries $A=U_wD_s$ and $B=U_wE_o$. Conjugating by $B^{1/2}$ gives (Appendix A.1)
+\begin{equation}
+B^{1/2}GB^{-1/2}=Q^{T}Q,\qquad Q=A^{1/2}HB^{1/2}\ (\text{unitary}),\qquad G\sim G^{T}\ \Rightarrow\ \text{COE}.\label{eq:Q}
+\end{equation}
+The bulk is therefore COE for every $\delta$ and every gate set, with no assumption of chaos; a $Y$ rotation breaks the identity and the class becomes CUE: $U_Y=\exp(-i\delta\sum_ic_iY_i)$ is a real orthogonal matrix with $U_Y^T=U_Y^{-1}\neq U_Y$, so $U_YG$ is not similar to a symmetric matrix. For the uniform ring, $T$ and $R$ commute with $A$, $B$ and $H$, so each sector is again of the form $Q^TQ$ and is COE.
+
+\textbf{(T2) First-order band and scale invariance.} Expanding $E_o$ and $E_s$ to first order gives $G\approx(I-i\delta H_{\rm eff})G_0$. On the bulk, where $U_s$ and $U_w$ act as the identity (Appendix A.2),
+\begin{equation}
+H_{\rm eff}\big|_{\rm bulk}=P\,[\Phi_o+H\Phi_sH]\,P,\qquad \varphi_\alpha=\delta E_\alpha+O(\delta^2),\qquad E_0^2=\tfrac1N\mathrm{Tr}\,H_{\rm eff}^2\simeq\tfrac{M}{3}.\label{eq:Heff}
+\end{equation}
+The ratio $r_n$ is unchanged by $\varphi\to\delta\varphi$, so $\avg r$ is independent of $\delta$ while $\delta E_0\ll1$. Corrections enter at $O(\delta^2E_0^2)$, exactly where the band (edge $\approx3\delta E_0$) reaches the doublet at distance $\approx\pi$. Any crossover, in $r$ or in $W$, must therefore sit at
+\begin{equation}
+\delta_\times=\frac{c}{E_0}=c\sqrt{\frac3M},\qquad c\simeq\frac\pi3\quad(\text{band edge meets the doublet}).\label{eq:dx}
+\end{equation}
+Hence $d\ln\delta_\times/d\ln L\to-\gamma/2$ for $M\propto L^\gamma$. For $M=L^2+L$ the local exponent is $-(L+\tfrac12)/(L+1)\approx-0.94$ at $L=8$, so $1/L$ is recovered; for $M\propto L$ it is $-\tfrac12$.
+If the gate coefficients have variance $\sigma^2$ instead of $1/3$, then $E_0^2=\sigma^2M$ and $\delta_\times=c/(\sigma\sqrt M)$, so the product $\delta_\times E_0$ is universal while $\delta_\times$ itself depends on both the error spread and the gate count. The edge $3E_0$ reflects the Gaussian density of states of $H_{\rm eff}$ (a sum of $M$ independent terms): a fraction $\mathrm{erfc}(3/\sqrt2)=0.27\%$ of the $N$ levels lies beyond $3E_0$, and the most extreme level sits at $E_0\sqrt{2\ln N}$, between $2.9E_0$ and $3.7E_0$ for $L=6$--10.
+
+\textbf{(T3) Unresolved spectra.} For the uniform ring the sectors $k$ and $L-k$ are exactly degenerate, so unresolved level sequences contain twin pairs. Every ratio that contains a zero gap vanishes, and only levels in the self-conjugate sectors ($k=0,L/2$) can give a non-zero ratio (Appendix A.4):
+\begin{equation}
+\avg r_{\rm unres}\simeq q(L)\,\avg r_{\rm res},\qquad q(L)=\frac{d_{k=0}+d_{k=L/2}}{N}\approx\frac{1+[L\ \text{even}]}{L}.\label{eq:unres}
+\end{equation}
+
+\textbf{(T4) Leakage of the computing doublet.} At $\delta=0$ the plane $\{|w\rangle,|s\rangle\}$ carries the quasi-energies $\pm(\pi-2\theta)$ with $\sin\theta=1/\sqrt N$ (the product of two reflections is a rotation by $\pi-2\theta$), and the bulk sits at $\varphi=0$, a distance $\Delta=\pi-2\theta\approx\pi$ away. To first order in $\delta$ a special eigenvector $u$ acquires a bulk admixture $|c_b|=\delta|\langle b|H_{\rm eff}|u\rangle|/|1-e^{i\Delta}|$ with $|1-e^{i\Delta}|=2\cos\theta\approx2$. The two error terms act on the special states very asymmetrically: $\Phi_o|w\rangle=\Phi_o(0)|w\rangle$ stays in the plane, while $H\Phi_sH|w\rangle=\sum_g a_g|k_g\rangle$ is a sum over the gates of basis states of Hamming weight 1 or 2, entirely out of the plane, and the roles of $o$ and $s$ swap for $|s\rangle$. Each special state therefore scatters a squared norm $M/6=E_0^2/2$ into the bulk (Appendix A.3), which gives
+\begin{equation}
+1-W\simeq\frac{\delta^2}{(2\cos\theta)^2}\cdot\frac{E_0^2}{2}\approx\frac{(\delta E_0)^2}{8}\qquad(\delta E_0\lesssim0.6).\label{eq:leak}
+\end{equation}
+Perturbation theory alone would put $W=\tfrac12$ at $\delta E_0=2$; the observed crossover is at $\approx\pi/3$, so the merging of the band with the doublet is non-perturbative and Eq.~(\ref{eq:dx}) is the operative estimate.
+
+\section{Results}
+\subsection{The spacing ratio sits on a circular-ensemble line for all $\delta$}
+Figure~\ref{fig:f1}(a) shows $\avg r$ against $\delta$ for the all-to-all model. It is flat from $\delta=0.01$ to 3 and, as $L$ grows, settles on the COE value ($0.525\pm0.003$ at $L=10$ against 0.531); the lower value at $L=6$ (0.49) is the finite-size bias of a small matrix. With the $Y$ rotation added (squares) the same spectra give 0.59--0.60, the CUE value, confirming Eq.~(\ref{eq:Q}). There is therefore \emph{no} Poisson-to-circular crossover in $\avg r$ for gate-level errors. The 1-local model, integrable at first order, starts at the Poisson value (0.40) and rises weakly to 0.44--0.46 once $\delta E_0\gtrsim1$ [Fig.~\ref{fig:f1}(b)], at the scale of Eq.~(\ref{eq:dx}); the rise is small ($+0.04$) and does not reach COE within $\delta\le3$.
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figs/f1.png}
+\caption{Bulk mean spacing ratio (special doublet removed). (a) All-to-all gate errors, $L=6,8,10$ (error bars: standard error over realisations): flat on COE, and CUE after adding a $Y$ rotation (squares, $L=8,9$). (b) 1-local errors against $\delta E_0$: Poisson below, weak rise near $\delta E_0\approx\pi/3$ (dotted).}\label{fig:f1}\end{figure}
+\subsection{The crossover lives in the eigenvectors}
+The special-state weight $W$ [Fig.~\ref{fig:f2}(a)] stays at 1 and then drops to about 0 over a decade of $\delta$; the drop moves to smaller $\delta$ as $L$ grows. Plotted against $\delta E_0$ the curves of all three families collapse [Fig.~\ref{fig:f2}(b)] with the half-point near $\pi/3$, as Eq.~(\ref{eq:dx}) requires. At small $\delta E_0$ the leak follows Eq.~(\ref{eq:leak}): the measured $1-W$ is 0.003, 0.010, 0.022 and 0.046 at $\delta E_0=0.15$, 0.27, 0.41 and 0.57 (all three families pooled, $L\ge6$), against $(\delta E_0)^2/8=0.003$, 0.009, 0.021 and 0.041; the formula fails, as expected, once the leak exceeds about 0.1. The band reaching the doublet is a statement about eigenvectors; the level statistics of the bulk are untouched.
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figs/f2.png}
+\caption{Special-state weight $W$. (a) All-to-all family, $L=4$--10, mean over realisations. (b) Collapse of all three gate-count families ($L=6$--10) on $\delta E_0$ with $E_0=\sqrt{M/3}$; the dotted line is $\pi/3$.}\label{fig:f2}\end{figure}
+\subsection{Does the crossover shift as $1/L$?}
+Only for $M\propto L^2$. Table~\ref{tab:dx} and Fig.~\ref{fig:f3} give $\delta_\times(L)$; weighted power-law fits for $L\ge6$ give exponents $-1.15\pm0.09$ (all-to-all), $-0.61\pm0.07$ (ring) and $-0.33\pm0.08$ (1-local), against $-0.94$, $-0.5$ and $-0.5$ from Eq.~(\ref{eq:dx}). The product $\delta_\times E_0$ drifts to 1.05--1.2 for all-to-all ($\pi/3=1.047$) and stays 1.2--1.4 for the sparse families, which have fewer error gates and stronger finite-size effects. The statement ``the crossover shifts as $1/L$'' is therefore confirmed for the $L^2$-gate oracle assumed in \cite{dow} and refuted as a general rule: the slope follows the gate-count exponent.
+\begin{table}[h]
+\centering\small
+\caption{Crossover error strength $\delta_\times$ (rad, $W=1/2$, mean $\pm$ s.e.\ over realisations) and scaled value $\delta_\times E_0$, $E_0=\sqrt{M/3}$.}\label{tab:dx}
+\begin{tabular}{c|ccc|ccc|ccc}
+\toprule & \multicolumn{3}{c|}{all-to-all} & \multicolumn{3}{c|}{ring, random} & \multicolumn{3}{c}{1-local}\\
+$L$ & $M$ & $\delta_\times$ & $\delta_\times E_0$ & $M$ & $\delta_\times$ & $\delta_\times E_0$ & $M$ & $\delta_\times$ & $\delta_\times E_0$\\\midrule
+@@T3@@
+\bottomrule\end{tabular}
+\end{table}
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figs/f3.png}
+\caption{(a) $\delta_\times$ against $L$ (log--log) with weighted power-law fits for $L\ge6$; the legend gives the fitted slopes. (b) $\delta_\times E_0$ against $L$; the dotted line is $\pi/3$.}\label{fig:f3}\end{figure}
+\subsection{Symmetry resolution is not optional}
+For the uniform ring (Fig.~\ref{fig:f4}, Table~\ref{tab:ring}) the unresolved $\avg r$ is only 0.035--0.11, far below the Poisson value, because 91\% of all ratios at $L=11$ contain a zero gap from the $k\leftrightarrow-k$ twins [Fig.~\ref{fig:f4}(c)]. Pooling sectors restores the ratio to 0.41 ($L=6$) and 0.51 ($L=11$), and the histogram of $r_n$ approaches the COE surmise [Fig.~\ref{fig:f4}(b)]. Equation~(\ref{eq:unres}) reproduces the unresolved value to within 50\%, always overestimating, because the ratio of the few single levels is lower than the sector average. The slow approach of the resolved value to 0.53 reflects small sector sizes (30--190 levels) and the fact that this model has only four random coefficients.
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figs/f4.png}
+\caption{Uniform ring. (a) $\avg r$ against $L$ for $\delta\in[0.01,0.1]$, resolved and unresolved, with the prediction $q\avg r_{\rm res}$ (dashed) and the Poisson/COE values. (b),(c) Histograms of $r_n$ at $L=11$, $\delta=0.1$, resolved and unresolved (log axis), against the COE surmise and Poisson.}\label{fig:f4}\end{figure}
+\begin{table}[h]
+\centering\small
+\caption{Uniform-ring spacing ratios (mean over $\delta\in[0.01,0.1]$ and realisations) with and without symmetry resolution; $q(L)$ is the fraction of bulk levels in the self-conjugate sectors.}\label{tab:ring}
+\begin{tabular}{ccccccc}
+\toprule $L$ & $N$ & sectors & $q(L)$ & $\avg r$ resolved & $\avg r$ unresolved & $q\avg r_{\rm res}$ (Eq.~\ref{eq:unres})\\\midrule
+@@T4@@
+\bottomrule\end{tabular}
+\end{table}
+
+\section{Discussion and conclusion}
+\textbf{In plain words.} Each Grover step is a product of two ``mirror'' operations plus small errors. To first order the errors only \emph{stretch} the energy ladder of the idle states by $\delta$, and stretching a ladder does not change the shape of its spacings, so $\avg r$ cannot change with $\delta$. What changes is how far the ladder reaches: when its width, $\approx3\delta E_0$, meets the computing pair, the pair dissolves into the ladder. $E_0$ grows only as the square root of the number of faulty gates, which turns a $1/L$ law into a $1/\sqrt M$ law.
+
+\textbf{Own contribution.} (1) The identity $G\sim Q^TQ$, which fixes the COE class of the noisy Grover Floquet unitary and the CUE class after a $Y$ error, with numerical confirmation. (2) The scale-invariance argument showing that $\avg r$ has no crossover below $\delta E_0\sim1$ and that the crossover is carried by $W$. (3) The gate-count law Eq.~(\ref{eq:dx}), tested with three families against the $1/L$ claim. (4) The momentum/reflection resolution and the closed form Eq.~(\ref{eq:unres}) for what is lost without it. The Floquet bulk of noisy Grover search is COE (CUE with a $Y$ error) at every error strength; the transition at which the error band swallows the computing doublet occurs at $\delta_\times\approx c/E_0\propto M^{-1/2}$, and $1/L$ is the $L^2$-gate special case.
+
+\textbf{Limitations.} $L\le10$ (11 for the ring) with 3--8 realisations; $\delta_\times$ is defined by $W=1/2$; the sparse families show finite-size drift in $\delta_\times E_0$; the resolved ring ratio does not fully reach 0.53; only first-order theory; no decoherence.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{dow} S. Dowarah, C. Zhang, V. Khemani, and M. Kolodrubetz, ``Phases and phase transition in Grover's algorithm with systematic noise,'' \emph{Phys. Rev. A}, vol. 111, no. 4, 2025; arXiv:2406.10344.
+\bibitem{gro} L. K. Grover, ``A fast quantum mechanical algorithm for database search,'' in \emph{Proc. 28th ACM Symp. Theory of Computing}, 1996, pp. 212--219.
+\bibitem{ogh} V. Oganesyan and D. A. Huse, ``Localization of interacting fermions at high temperature,'' \emph{Phys. Rev. B}, vol. 75, p. 155111, 2007.
+\bibitem{atas} Y. Y. Atas, E. Bogomolny, O. Giraud, and G. Roux, ``Distribution of the ratio of consecutive level spacings in random matrix ensembles,'' \emph{Phys. Rev. Lett.}, vol. 110, p. 084101, 2013.
+\bibitem{dal} L. D'Alessio and M. Rigol, ``Long-time behavior of isolated periodically driven interacting lattice systems,'' \emph{Phys. Rev. X}, vol. 4, p. 041048, 2014.
+\bibitem{dys} F. J. Dyson, ``The threefold way: algebraic structure of symmetry groups and ensembles in quantum mechanics,'' \emph{J. Math. Phys.}, vol. 3, pp. 1199--1215, 1962.
+\bibitem{boh} O. Bohigas, M. J. Giannoni, and C. Schmit, ``Characterization of chaotic quantum spectra and universality of level fluctuation laws,'' \emph{Phys. Rev. Lett.}, vol. 52, pp. 1--4, 1984.
+\bibitem{ber} M. V. Berry and M. Robnik, ``Semiclassical level spacings when regular and chaotic orbits coexist,'' \emph{J. Phys. A}, vol. 17, pp. 2413--2421, 1984.
+\bibitem{laz} A. Lazarides, A. Das, and R. Moessner, ``Equilibrium states of generic quantum systems subject to periodic driving,'' \emph{Phys. Rev. E}, vol. 90, p. 012110, 2014.
+\bibitem{lon} G. L. Long, Y. S. Li, W. L. Zhang, and L. Niu, ``Phase matching in quantum searching,'' \emph{Phys. Lett. A}, vol. 262, pp. 27--34, 1999.
+\bibitem{she} N. Shenvi, K. R. Brown, and K. B. Whaley, ``Effects of a random noisy oracle on search algorithm complexity,'' \emph{Phys. Rev. A}, vol. 68, p. 052313, 2003.
+\end{thebibliography}
+
+\vspace{6pt}
+\section*{\MakeUppercase{Appendix A. Derivations and numerical details}}
+\textbf{A.1 Proof of Eq.~(\ref{eq:Q}).} Here $U_w=I-2|0\rangle\langle0|$ is diagonal, $H$ is real, symmetric with $H^2=I$, $U_s=HU_wH$ and $E_s=HD_sH$ with $D_s=\mathrm{diag}\,e^{-i\delta\Phi_s}$. Then $U_sE_s=H(U_wD_s)H$ and $U_wE_o$ is diagonal, so
+\begin{equation}G=HAHB,\qquad A=U_wD_s,\quad B=U_wE_o\quad(\text{diagonal unitaries}).\end{equation}
+With $Q=A^{1/2}HB^{1/2}$, a product of unitaries, and since $A^{1/2},B^{1/2}$ are diagonal (hence symmetric) and $H$ is symmetric,
+\begin{equation}B^{1/2}GB^{-1/2}=\left(B^{1/2}HA^{1/2}\right)\left(A^{1/2}HB^{1/2}\right)=Q^{T}Q.\end{equation}
+$Q^TQ$ is a symmetric unitary, the defining form of the COE, and the similarity leaves the spectrum unchanged. For the uniform ring the cyclic shift $T$ and reflection $R$ are real permutations commuting with $H$, $A$ and $B$. In momentum sector $k$ the blocks obey $G_{-k}=G_k^{T}$ and $R$ maps $k\to-k$, so $G_k$ is similar to its own transpose (COE) while $G_k$ and $G_{-k}$ have identical spectra, the twins used in T3. The $Y$ rotation $\exp(-i\delta\sum c_iY_i)$ has an imaginary antisymmetric generator, so $Q^TQ$ is lost and the class becomes CUE.
+
+\textbf{A.2 Eq.~(\ref{eq:Heff}), $E_0$ and the gate count.} To first order $E_o\approx I-i\delta\Phi_o$ and $E_s\approx I-i\delta H\Phi_sH$, so
+\begin{equation}G\approx(I-i\delta H_{\rm eff})G_0,\qquad H_{\rm eff}=U_sH\Phi_sHU_s+U_sU_w\Phi_oU_wU_s.\end{equation}
+On a bulk state, orthogonal to $|w\rangle$ and $|s\rangle$, both reflections act as the identity, giving Eq.~(\ref{eq:Heff}); the ideal bulk is degenerate at $\varphi=0$, so first-order degenerate perturbation theory gives $\varphi_\alpha=\delta E_\alpha$. $\Phi_o$ is a sum of $Z$-strings and $H\Phi_sH$ a sum of $X$-strings, each with an independent coefficient $a_k$ of variance $1/3$; distinct Pauli strings are trace-orthogonal and square to $I$, so
+\begin{equation}E_0^2=\frac1N\mathrm{Tr}\,H_{\rm eff}^2=\sum_{k=1}^{M}a_k^2\ \to\ \frac M3,\qquad M_{\rm all}=2\left[L+\frac{L(L-1)}2\right]=L^2+L.\end{equation}
+The ring has $M=2(L+L)=4L$ and the 1-local family $M=2L$. The band edge is $\approx3\sigma=3\delta E_0$; equating it with the doublet distance $\pi$ gives $c=\pi/3$ in Eq.~(\ref{eq:dx}). For $M=L^2+L$, $d\ln\delta_\times/d\ln L=-(2L+1)/(2L+2)$.
+
+\textbf{A.3 Eq.~(\ref{eq:leak}).} Write $G\approx e^{-i\delta H_{\rm eff}}G_0$ and let $G_0u=\lambda_uu$, $G_0b=\lambda_bb$. Projecting $Gv=\lambda v$, $v=u+\sum_bc_bb$, on a bulk state $b$ gives $c_b(\lambda_u-\lambda_b)=-i\delta\lambda_u\langle b|H_{\rm eff}|u\rangle$, so
+\begin{equation}|c_b|^2=\frac{\delta^2|\langle b|H_{\rm eff}|u\rangle|^2}{4\sin^2(\Delta/2)},\qquad 1-W\simeq\sum_b|c_b|^2=\frac{\delta^2\,\|PH_{\rm eff}u\|^2}{4\cos^2\theta}.\end{equation}
+With $H|0\rangle=|s\rangle$ and $|s\rangle=N^{-1/2}\sum_x|x\rangle$, $H\Phi_sH|w\rangle=H\Phi_s|s\rangle=\sum_ga_g|k_g\rangle$, because the Walsh transform of a sum of $Z$-type strings has weight only on the bit patterns $k_g$ of the gates; likewise $\Phi_o|s\rangle=N^{-1/2}\sum_x\Phi_o(x)|x\rangle$ has squared norm $\sum_{g\in o}a_g^2$ and zero overlap with $|s\rangle$ on average. Each squared norm is $M_{o}/3=M/6$ on average. The in-plane parts $\Phi_o(0)|w\rangle$ and $\Phi_s(0)|s\rangle$ do not leak. Hence $\|PH_{\rm eff}u\|^2\simeq M/6=E_0^2/2$ and $1-W\simeq(\delta E_0)^2/8$.
+
+\textbf{A.4 Eq.~(\ref{eq:unres}).} The ratio $r_n$ uses the gaps $(n-1,n)$ and $(n,n+1)$. If level $n$ belongs to a degenerate twin pair, one of these gaps is zero and $r_n=0$; if $n$ is a single level, both gaps are non-zero and so is $r_n$. Orbits of the cyclic shift have length dividing $L$, so each momentum sector has dimension $d_k\approx N/L$; the fraction of single levels is $q=(d_0+d_{L/2})/N\approx(1+[L\ \text{even}])/L$, so
+\begin{equation}\avg r_{\rm unres}=q\,\avg r_{\rm nz}\ \simeq\ q\,\avg r_{\rm res},\end{equation}
+with $\avg r_{\rm nz}$ the mean over the non-zero ratios, replaced by the resolved value (an overestimate, Table~\ref{tab:ring}). At $L=11$ the measured zero-ratio fraction is $0.909=1-q$ with $q=0.091$.
+
+\textbf{A.5 Numerical methods and reproducibility.} All results use double precision. (i) $G$ is built as a dense $N\times N$ matrix by applying the exact reflections and phase layers to the identity (fast Walsh--Hadamard transform), and diagonalised with a general eigensolver; quasi-energies are $\varphi=-\arg\lambda$. (ii) The special doublet is removed as the two eigenvectors of largest weight $W$ (dense method) or by $W\ge0.3$ (sector method), with $W$ evaluated in the orthonormal basis $\{|w\rangle,(|s\rangle-\langle w|s\rangle|w\rangle)/\text{norm}\}$. (iii) $\delta_\times$ is the log-linear interpolation of $W=1/2$ on a 16-point logarithmic grid $\delta\in[0.01,3]$; power-law fits are weighted by $\delta_\times/\mathrm{s.e.}$ for $L\ge6$. (iv) Random coefficients use fixed seeds ($1000L+s$ for the scans, $5000+10L+s$ for the uniform ring); 8 realisations for $L\le9$, 3 for $L=10$ (4 for the uniform ring at $L=11$). (v) Finite-$N$ random-matrix checks ($N=30$--1000) give COE $0.51$--$0.535$ and CUE $0.595$--$0.602$. (vi) Code archive: PES1UG24EC217\_ESA\_2026\_27\_UE24EC343AB3\_code.zip (grover\_floquet\_esa.py, fl.py, sym.py, run\_scan.py, run\_ring.py, run\_y.py, figs.py, analyse.py and the raw result files).
+\end{document}
